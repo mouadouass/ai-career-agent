@@ -2,7 +2,7 @@
   "Python": ["python"],
   "SQL": ["sql"],
   "Java": ["java"],
-  "C": ["langage c"],
+  "C": ["langage c", "c,", "c;"],
   "HTML": ["html"],
   "CSS": ["css"],
   "PHP": ["php"],
