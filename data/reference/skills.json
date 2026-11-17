@@ -27,5 +27,14 @@
   "ChromaDB": ["chromadb", "chroma"],
   "Power BI": ["power bi", "powerbi"],
   "Streamlit": ["streamlit"],
-  "Git": ["git", "github"]
+  "Git": ["git", "github"],
+  "Spring Boot": ["spring boot", "springboot"],
+  "Angular": ["angular"],
+  "JavaScript": ["javascript"],
+  "Kubernetes": ["kubernetes", "k8s"],
+  "AWS": ["aws", "amazon web services"],
+  "Terraform": ["terraform"],
+  "Hugging Face": ["hugging face", "huggingface"],
+  "Linux": ["linux"],
+  "Gemini API": ["gemini api", "gemini"]
 }
