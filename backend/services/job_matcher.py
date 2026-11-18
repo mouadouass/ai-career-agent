@@ -3,6 +3,8 @@ from pydantic import BaseModel
 from backend.api.schemas.candidate import CandidateProfile
 from backend.api.schemas.job import Job
 
+# Score = compétences uniquement (formule transparente).
+# La similarité sémantique sert seulement à départager les égalités.
 W_REQUIRED = 0.7
 W_NICE = 0.3
 
@@ -11,7 +13,9 @@ class MatchResult(BaseModel):
     job_id: int
     title: str
     company: str
-    score: float
+    score: float                      # score final (compétences)
+    skills_score: float = 0.0
+    semantic_score: float = 0.0       # critère de départage, pas un %
     matched_required: list[str]
     missing_required: list[str]
     matched_nice: list[str]
@@ -37,11 +41,13 @@ def match_job(profile: CandidateProfile, job: Job) -> MatchResult:
     else:
         score = r_req
 
+    score = round(score * 100, 1)
     return MatchResult(
         job_id=job.id,
         title=job.title,
         company=job.company,
-        score=round(score * 100, 1),
+        score=score,
+        skills_score=score,
         matched_required=m_req,
         missing_required=x_req,
         matched_nice=m_nice,
@@ -49,23 +55,54 @@ def match_job(profile: CandidateProfile, job: Job) -> MatchResult:
     )
 
 
-def rank_jobs(profile: CandidateProfile, jobs: list[Job]) -> list[MatchResult]:
-    results = [match_job(profile, j) for j in jobs]
-    return sorted(
-        results,
-        key=lambda r: (r.score, len(r.matched_required) + len(r.matched_nice)),
-        reverse=True,
+def profile_to_text(profile: CandidateProfile) -> str:
+    parts = [
+        "Compétences : " + ", ".join(profile.programming_languages + profile.technical_skills),
+        "Projets : " + ", ".join(profile.projects),
+    ]
+    for e in profile.education:
+        parts.append(f"Formation : {e.degree}")
+    for x in profile.experience:
+        parts.append(f"Expérience : {x.title}, stack {', '.join(x.stack)}")
+    return ". ".join(parts)
+
+
+def job_to_text(job: Job) -> str:
+    return (
+        f"{job.title}. {job.description} "
+        f"Compétences requises : {', '.join(job.required_skills)}. "
+        f"Souhaitées : {', '.join(job.nice_to_have_skills)}."
     )
 
 
+def semantic_scores(profile: CandidateProfile, jobs: list[Job]) -> list[float]:
+    """Similarité brute profil/offre (0-1), sans étirement."""
+    from backend.rag.embeddings import embed_passages  # chargé seulement si utile
+
+    vecs = embed_passages([profile_to_text(profile)] + [job_to_text(j) for j in jobs])
+    return [float(vecs[0] @ v) for v in vecs[1:]]
+
+
+def rank_jobs(
+    profile: CandidateProfile, jobs: list[Job], use_semantic: bool = True
+) -> list[MatchResult]:
+    results = [match_job(profile, j) for j in jobs]
+    if use_semantic and jobs:
+        for r, s in zip(results, semantic_scores(profile, jobs)):
+            r.semantic_score = round(s, 4)
+    return sorted(results, key=lambda r: (r.score, r.semantic_score), reverse=True)
+
+
 if __name__ == "__main__":
-    from backend.services.profile_store import get_or_build_profile
     from backend.services.job_store import load_jobs
+    from backend.services.profile_store import get_or_build_profile
 
     profile, _ = get_or_build_profile("data/cvs/cv_test.pdf")
-    for r in rank_jobs(profile, load_jobs())[:15]:
-        print(f"{r.score:5.1f} %  {r.title} - {r.company}")
-        print("   OK      :", ", ".join(r.matched_required) or "-")
-        print("   Manque  :", ", ".join(r.missing_required) or "-")
-        print("   Souhaité OK    :", ", ".join(r.matched_nice) or "-")
-        print("   Souhaité manque:", ", ".join(r.missing_nice) or "-")
+    ranking = rank_jobs(profile, load_jobs(), use_semantic=True)
+
+    for i, r in enumerate(ranking, 1):
+        print(f"{i:2d}. {r.score:5.1f} %  (sém. {r.semantic_score:.3f})  {r.title} - {r.company}")
+        print("      Obligatoires OK    :", ", ".join(r.matched_required) or "-")
+        print("      Obligatoires manque:", ", ".join(r.missing_required) or "-")
+        print("      Souhaitées OK      :", ", ".join(r.matched_nice) or "-")
+        print("      Souhaitées manque  :", ", ".join(r.missing_nice) or "-")
