@@ -1,5 +1,5 @@
 from pathlib import Path
-
+from backend.agent.targeting import detect_target, filter_jobs
 from langgraph.graph import END, START, StateGraph
 from backend.services.skill_analyzer import aggregate_gaps
 from backend.agent.router import classify_intent
@@ -22,6 +22,18 @@ def _get(obj, *names, default=None):
             return getattr(obj, n)
     return default
 
+def _select_jobs(state: AgentState) -> tuple[list, str]:
+    """Offres filtrées selon le métier visé. Si rien ne correspond, on le dit."""
+    jobs = search_jobs()
+    target = detect_target(state["message"])
+    if not target:
+        return jobs, ""
+    label, terms = target
+    filtered = filter_jobs(jobs, terms)
+    if filtered:
+        return filtered, f"Offres filtrées pour le métier visé : {label}."
+    return jobs, (f"Aucune offre « {label} » dans la base. "
+                  "Voici les offres les plus proches de ton profil.")
 
 # ---------- Nœuds ----------
 
@@ -37,30 +49,33 @@ def load_profile(state: AgentState) -> dict:
 
 
 def find_jobs(state: AgentState) -> dict:
-    jobs = search_jobs()
+    jobs, note = _select_jobs(state)
     matches = match_profile(state["profile"], jobs, top_n=3)
-    return {"jobs": jobs, "matches": matches}
+    return {"jobs": jobs, "matches": matches, "note": note}
 
 
 def skills_gap(state: AgentState) -> dict:
     profile = state["profile"]
-    jobs = search_jobs()
+    jobs, note = _select_jobs(state)
     matches = match_profile(profile, jobs, top_n=3)
     by_id = {j.id: j for j in jobs}
     top_jobs = [by_id[m.job_id] for m in matches if m.job_id in by_id]
-    gaps = [analyze_skills(profile, j) for j in top_jobs]
     return {
         "jobs": jobs,
         "matches": matches,
-        "gaps": gaps,
+        "gaps": [analyze_skills(profile, j) for j in top_jobs],
         "global_gaps": aggregate_gaps(profile, jobs)[:5],
+        "note": note,
     }
 
 
 def roadmap(state: AgentState) -> dict:
-    jobs = search_jobs()
-    return {"jobs": jobs, "roadmap": build_roadmap(state["profile"], jobs, top_n=5)}
-
+    jobs, note = _select_jobs(state)
+    return {
+        "jobs": jobs,
+        "roadmap": build_roadmap(state["profile"], jobs, top_n=5),
+        "note": note,
+    }
 
 def respond(state: AgentState) -> dict:
     if state.get("answer"):
@@ -76,7 +91,7 @@ def respond(state: AgentState) -> dict:
     if intent in NEEDS_CV and not state.get("pdf_path"):
         return {"answer": "Dépose d'abord ton CV (PDF) pour que je puisse t'aider."}
 
-    parts = []
+    parts = [state["note"]] if state.get("note") else []
     profile = state.get("profile")
     jobs_by_id = {j.id: j for j in state.get("jobs", [])}
 

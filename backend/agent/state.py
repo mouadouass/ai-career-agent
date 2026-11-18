@@ -12,3 +12,4 @@ class AgentState(TypedDict, total=False):
     global_gaps: list     # compétences manquantes agrégées sur toutes les offres
     roadmap: list         # éléments de roadmap
     answer: str           # réponse finale
+    note: str             # information affichée avant la réponse
