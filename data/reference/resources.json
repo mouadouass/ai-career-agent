@@ -1,0 +1,8 @@
+{
+  "Git": {"name": "Documentation officielle Git (Pro Git, gratuit)", "url": "https://git-scm.com/doc"},
+  "AWS": {"name": "AWS Skill Builder (cours gratuits)", "url": "https://skillbuilder.aws"},
+  "Kubernetes": {"name": "Tutoriels officiels Kubernetes", "url": "https://kubernetes.io/docs/tutorials/"},
+  "JavaScript": {"name": "MDN Web Docs : JavaScript", "url": "https://developer.mozilla.org/fr/docs/Web/JavaScript"},
+  "Terraform": {"name": "Tutoriels officiels HashiCorp", "url": "https://developer.hashicorp.com/terraform/tutorials"},
+  "Linux": {"name": "Linux Journey (gratuit)", "url": "https://linuxjourney.com"}
+}
