@@ -9,5 +9,6 @@ class AgentState(TypedDict, total=False):
     jobs: list            # offres
     matches: list         # résultats de matching
     gaps: list            # compétences manquantes (SkillGap)
+    global_gaps: list     # compétences manquantes agrégées sur toutes les offres
     roadmap: list         # éléments de roadmap
     answer: str           # réponse finale

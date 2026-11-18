@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from langgraph.graph import END, START, StateGraph
-
+from backend.services.skill_analyzer import aggregate_gaps
 from backend.agent.router import classify_intent
 from backend.agent.state import AgentState
 from backend.agent.tools import (
@@ -43,11 +43,18 @@ def find_jobs(state: AgentState) -> dict:
 
 
 def skills_gap(state: AgentState) -> dict:
+    profile = state["profile"]
     jobs = search_jobs()
-    matches = match_profile(state["profile"], jobs, top_n=3)
-    top_jobs = [m.job for m in matches if hasattr(m, "job")] or jobs[:3]
-    gaps = [analyze_skills(state["profile"], j) for j in top_jobs]
-    return {"jobs": jobs, "matches": matches, "gaps": gaps}
+    matches = match_profile(profile, jobs, top_n=3)
+    by_id = {j.id: j for j in jobs}
+    top_jobs = [by_id[m.job_id] for m in matches if m.job_id in by_id]
+    gaps = [analyze_skills(profile, j) for j in top_jobs]
+    return {
+        "jobs": jobs,
+        "matches": matches,
+        "gaps": gaps,
+        "global_gaps": aggregate_gaps(profile, jobs)[:5],
+    }
 
 
 def roadmap(state: AgentState) -> dict:
@@ -56,7 +63,7 @@ def roadmap(state: AgentState) -> dict:
 
 
 def respond(state: AgentState) -> dict:
-    if state.get("answer"):  # erreur déjà formulée par un nœud
+    if state.get("answer"):
         return {}
 
     intent = state.get("intent", "other")
@@ -71,32 +78,39 @@ def respond(state: AgentState) -> dict:
 
     parts = []
     profile = state.get("profile")
+    jobs_by_id = {j.id: j for j in state.get("jobs", [])}
 
     if intent == "analyze_cv" and profile:
-        skills = _get(profile, "technical_skills", "skills", default=[])
+        skills = profile.programming_languages + profile.technical_skills
         parts.append("Compétences détectées : " + (", ".join(skills) or "aucune"))
 
     if state.get("matches") and intent in {"find_jobs", "skills_gap"}:
         parts.append("Meilleures offres :")
         for i, m in enumerate(state["matches"], 1):
-            job = _get(m, "job")
-            title = _get(job, "title", default="Offre") if job else "Offre"
-            company = _get(job, "company", default="") if job else ""
-            score = _get(m, "score", "final_score", "total_score", default="?")
-            parts.append(f"  {i}. {title} - {company} : {score}")
+            job = jobs_by_id.get(m.job_id)
+            city = f", {job.city}" if job and job.city else ""
+            origin = f" [{job.origin.upper()}]" if job else ""
+            parts.append(f"  {i}. {m.title} - {m.company}{city}{origin} : {m.score} %")
+            parts.append(f"     OK : {', '.join(m.matched_required) or '-'}")
+            parts.append(f"     Manque : {', '.join(m.missing_required) or '-'}")
 
     if state.get("gaps"):
-        parts.append("Compétences manquantes :")
+        parts.append("Compétences manquantes par offre :")
         for g in state["gaps"]:
-            missing = _get(g, "missing", "missing_skills", default=[])
-            parts.append("  - " + (", ".join(missing) or "aucune"))
+            parts.append(f"  - {g.title}")
+            parts.append(f"      obligatoires : {', '.join(g.missing_high) or 'aucune'}")
+            parts.append(f"      souhaitées   : {', '.join(g.missing_medium) or 'aucune'}")
+
+    if state.get("global_gaps"):
+        parts.append("Compétences à développer (toutes offres confondues) :")
+        for skill, pts in state["global_gaps"]:
+            parts.append(f"  - {skill} ({pts} pts)")
 
     if state.get("roadmap"):
         parts.append("Roadmap :")
         for i, item in enumerate(state["roadmap"], 1):
-            skill = _get(item, "skill", "name", default="?")
-            prio = _get(item, "priority", default="")
-            parts.append(f"  {i}. {skill} {f'({prio})' if prio else ''}")
+            res = f" -> {item.resource_name}" if item.resource_name else ""
+            parts.append(f"  {i}. {item.skill} ({item.priority}){res}")
 
     return {"answer": "\n".join(parts) or "Aucun résultat."}
 
