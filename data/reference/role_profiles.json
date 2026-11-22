@@ -1,0 +1,18 @@
+[
+  {"role": "Data Engineer", "keywords": ["data engineer", "ingénieur data", "data engineering", "big data"],
+   "skills": ["Python", "SQL", "ETL", "Apache Airflow", "Apache Spark", "Apache Kafka", "Docker"]},
+  {"role": "Data Analyst / BI", "keywords": ["data analyst", "analyste", "data analyse", "business intelligence", "power bi", "bi"],
+   "skills": ["SQL", "Power BI", "Python", "Pandas"]},
+  {"role": "Machine Learning / Data Science", "keywords": ["machine learning", "data scientist", "data science", "ml"],
+   "skills": ["Python", "Machine Learning", "Scikit-Learn", "Pandas", "SQL"]},
+  {"role": "Intelligence artificielle", "keywords": ["intelligence artificielle", "ia", "ai", "nlp", "llm", "générative"],
+   "skills": ["Python", "Machine Learning", "Deep Learning", "NLP", "PyTorch"]},
+  {"role": "Développement web", "keywords": ["développement web", "développeur web", "web", "full stack", "fullstack", "front end", "back end"],
+   "skills": ["JavaScript", "HTML", "CSS", "SQL", "Git"]},
+  {"role": "Développement logiciel", "keywords": ["développeur", "développement", "software", "logiciel", "informatique", "concepteur"],
+   "skills": ["Java", "Python", "SQL", "Git"]},
+  {"role": "DevOps / Cloud", "keywords": ["devops", "cloud", "infrastructure", "système", "virtualisation"],
+   "skills": ["Docker", "Kubernetes", "Git", "AWS", "Linux", "CI/CD"]},
+  {"role": "Cybersécurité", "keywords": ["cybersécurité", "sécurité", "security"],
+   "skills": ["Linux", "Cybersécurité", "Python"]}
+]
