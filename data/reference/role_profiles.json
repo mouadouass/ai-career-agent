@@ -13,8 +13,8 @@
    "skills": ["Python", "Machine Learning", "Scikit-Learn", "Pandas", "SQL"]},
   {"role": "Intelligence artificielle", "keywords": ["intelligence artificielle", "ia", "ai", "nlp", "llm", "générative"],
    "skills": ["Python", "Machine Learning", "Deep Learning", "NLP", "PyTorch"]},
-    {"role": "Développement logiciel", "keywords": ["développeur", "développement", "software", "logiciel", "concepteur"],
-   "skills": ["Java", "Python", "SQL", "Git"]},
-  {"role": "Développement logiciel", "keywords": ["développeur", "développement", "software", "logiciel", "informatique", "concepteur"],
+  {"role": "Développement web", "keywords": ["développement web", "développeur web", "web", "full stack", "fullstack", "front end", "back end"],
+   "skills": ["JavaScript", "React", "Node.js", "HTML", "CSS", "SQL", "Git"]},
+  {"role": "Développement logiciel", "keywords": ["développeur", "développement", "software", "logiciel", "concepteur"],
    "skills": ["Java", "Python", "SQL", "Git"]}
 ]
