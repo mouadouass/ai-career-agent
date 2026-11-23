@@ -1,26 +1,34 @@
 import time
 
 from backend.api.schemas.candidate import CandidateProfile
-from backend.services.cv_parser import extract_text, clean_text
-from backend.services.section_splitter import split_sections
-from backend.services.skill_extractor import extract_skills
+from backend.services.cv_parser import clean_text, extract_text
 from backend.services.llm_extractor import (
     extract_education,
     extract_experience,
     extract_projects,
 )
+from backend.services.section_splitter import split_sections
+from backend.services.skill_extractor import extract_skills
 
-LANGUAGES = {"Python", "SQL", "Java", "C", "HTML", "CSS", "PHP"}
+LANGUAGES = {"Python", "SQL", "Java", "C", "C++", "C#", "HTML", "CSS", "PHP",
+             "JavaScript", "TypeScript", "Kotlin", "Scala"}
 
 
 def extract_name(header: str) -> str | None:
-    """Le nom est dans les premières lignes en majuscules, avant le titre."""
+    """Nom en majuscules sur 1 à 3 lignes, sinon 1re ligne de 2 à 4 mots alphabétiques."""
     words = []
     for line in header.splitlines()[:3]:
         line = line.strip()
         if line.isalpha() and line == line.upper():
             words.append(line)
-    return " ".join(words) if words else None
+    if words:
+        return " ".join(words)
+
+    for line in header.splitlines()[:3]:
+        parts = line.strip().split()
+        if 2 <= len(parts) <= 4 and all(p.replace("-", "").replace("'", "").isalpha() for p in parts):
+            return line.strip()
+    return None
 
 
 def build_profile(pdf_path: str) -> CandidateProfile:
@@ -30,9 +38,9 @@ def build_profile(pdf_path: str) -> CandidateProfile:
     name = extract_name(sections.get("entete", ""))
     skills = extract_skills(text)
 
-    education = extract_education(sections["formation"]) if "formation" in sections else []
-    experience = extract_experience(sections["experience"]) if "experience" in sections else []
-    projects = extract_projects(sections["projets"]) if "projets" in sections else []
+    education = extract_education(sections["formation"]) if sections.get("formation") else []
+    experience = extract_experience(sections["experience"]) if sections.get("experience") else []
+    projects = extract_projects(sections["projets"]) if sections.get("projets") else []
 
     missing = []
     if not name:

@@ -28,14 +28,15 @@ PROMPTS = {
     ),
     "experience": (
         "Voici la section EXPÉRIENCE d'un CV. Extrais chaque stage ou "
-        "emploi : title, company (le nom de l'entreprise, par exemple "
-        "MARSA MAROC), period, stack (technologies listées après 'Stack :'). "
-        "N'invente rien."
+        "emploi : title, company (le nom de l'entreprise), period, stack "
+        "(les technologies citées pour ce stage, après 'Stack :' ou dans "
+        "les missions). N'invente rien."
     ),
     "projects": (
         "Voici la section PROJETS d'un CV. Extrais le titre de CHAQUE "
         "projet, sans en oublier, EXACTEMENT comme il est écrit dans le "
-        "texte, en français, sans traduire ni reformuler. N'invente rien."
+        "texte, en français, sans traduire ni reformuler. Les titres sont "
+        "les lignes qui ne commencent pas par un tiret. N'invente rien."
     ),
 }
 
@@ -58,8 +59,8 @@ def extract_experience(text: str) -> list[Experience]:
     return _ask(PROMPTS["experience"], text, ExperienceList).experience
 
 
-def extract_projects(text: str) -> list[str]:
-    """Les titres de projets sont les lignes en MAJUSCULES, sans tiret ni 'Stack'."""
+def _uppercase_titles(text: str) -> list[str]:
+    """Format CV classique : titres de projets en MAJUSCULES, sans tiret ni 'Stack'."""
     titles = []
     for line in text.splitlines():
         line = line.strip()
@@ -74,8 +75,51 @@ def extract_projects(text: str) -> list[str]:
     return titles
 
 
+def extract_projects(text: str) -> list[str]:
+    """1) titres en MAJUSCULES (format de ton CV), 2) règle des lignes sans puce,
+    3) LLM en dernier recours, avec contrôle que chaque titre existe dans le texte."""
+    titles = _uppercase_titles(text)
+    if titles:
+        return titles
+    titles = _rule_titles(text)
+    if len(titles) >= 2:
+        return titles
+    try:
+        candidates = _ask(PROMPTS["projects"], text, ProjectList).projects
+    except Exception:
+        return titles
+    low = text.lower()
+    return [t.strip() for t in candidates if t.strip() and t.strip().lower() in low]
+
+BULLETS = ("-", "•", "—", "–", "*")
+
+
+def _rule_titles(text: str) -> list[str]:
+    """Titres de projets : lignes sans puce, hors suite d'une description coupée."""
+    titles, next_is_bullet, in_continuation = [], False, False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line in BULLETS:            # puce seule sur sa ligne
+            next_is_bullet = True
+            continue
+        is_bullet = next_is_bullet or line.startswith(BULLETS)
+        next_is_bullet = False
+        if is_bullet:
+            in_continuation = not line.endswith((".", "!", "?"))
+            continue
+        if in_continuation:
+            in_continuation = not line.endswith((".", "!", "?"))
+            continue
+        if (8 <= len(line) <= 110
+                and not line.endswith((".", ",", ";", ":"))
+                and not line.lower().startswith(("stack", "http", "§"))):
+            titles.append(line)
+    return titles
+
 if __name__ == "__main__":
-    from backend.services.cv_parser import extract_text, clean_text
+    from backend.services.cv_parser import clean_text, extract_text
     from backend.services.section_splitter import split_sections
 
     sections = split_sections(clean_text(extract_text("data/cvs/cv_test.pdf")))

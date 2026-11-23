@@ -1,84 +1,447 @@
 {
-  "Python": ["python"],
-  "SQL": ["sql"],
-  "Java": ["java"],
-  "C": ["langage c", "c,", "c;"],
-  "HTML": ["html"],
-  "CSS": ["css"],
-  "PHP": ["php"],
-  "Pandas": ["pandas"],
-  "NumPy": ["numpy"],
-  "Matplotlib": ["matplotlib"],
-  "Seaborn": ["seaborn"],
-  "Scikit-Learn": ["scikit-learn", "sklearn", "scikit learn"],
-  "MySQL": ["mysql"],
-  "PostgreSQL": ["postgresql", "postgres"],
-  "Machine Learning": ["machine learning", "ml", "apprentissage automatique"],
-  "XGBoost": ["xgboost"],
-  "Random Forest": ["random forest", "forêts aléatoires"],
-  "Apache Kafka": ["kafka", "apache kafka"],
-  "Apache Airflow": ["airflow", "apache airflow"],
-  "Apache Spark": ["spark", "pyspark", "apache spark"],
-  "Docker": ["docker", "docker compose"],
-  "ETL": ["etl"],
-  "Data Warehouse": ["data warehouse", "entrepôt de données"],
-  "RAG": ["rag"],
-  "Embeddings": ["embeddings", "embedding"],
-  "ChromaDB": ["chromadb", "chroma"],
-  "Power BI": ["power bi", "powerbi"],
-  "Streamlit": ["streamlit"],
-  "Git": ["git", "github"],
-  "Spring Boot": ["spring boot", "springboot"],
-  "Angular": ["angular"],
-  "JavaScript": ["javascript"],
-  "Kubernetes": ["kubernetes", "k8s"],
-  "AWS": ["aws", "amazon web services"],
-  "Terraform": ["terraform"],
-  "Hugging Face": ["hugging face", "huggingface"],
-  "Linux": ["linux"],
-  "Gemini API": ["gemini api", "gemini"],
-  "TensorFlow": ["tensorflow"],
-  "PyTorch": ["pytorch"],
-  "Keras": ["keras"],
-  "Deep Learning": ["deep learning", "apprentissage profond"],
-  "NLP": ["nlp", "traitement du langage"],
-  "Computer Vision": ["computer vision", "vision par ordinateur"],
-  "Flask": ["flask"],
-  "Django": ["django"],
-  "FastAPI": ["fastapi"],
-  "Node.js": ["node.js", "nodejs"],
-  "React": ["react", "reactjs"],
-  "Vue.js": ["vue.js", "vuejs"],
-  "TypeScript": ["typescript"],
-  "C++": ["c++"],
-  "C#": ["c#"],
-  ".NET": [".net", "dotnet"],
-  "Scala": ["scala"],
-  "Kotlin": ["kotlin"],
-  "Laravel": ["laravel"],
-  "Symfony": ["symfony"],
-  "MongoDB": ["mongodb"],
-  "Oracle": ["oracle"],
-  "SQL Server": ["sql server", "mssql"],
-  "Redis": ["redis"],
-  "Elasticsearch": ["elasticsearch"],
-  "Tableau": ["tableau"],
-  "Excel": ["excel"],
-  "Azure": ["azure"],
-  "GCP": ["gcp", "google cloud"],
-  "Jenkins": ["jenkins"],
-  "CI/CD": ["ci/cd", "cicd"],
-  "Ansible": ["ansible"],
-  "GitLab": ["gitlab"],
-  "Hadoop": ["hadoop"],
-  "Snowflake": ["snowflake"],
-  "Databricks": ["databricks"],
-  "dbt": ["dbt"],
-  "Talend": ["talend"],
-  "SAP": ["sap"],
-  "Selenium": ["selenium"],
-  "Jira": ["jira"],
-  "Scrum": ["scrum"],
-  "Agile": ["agile"],
-  "Cybersécurité": ["cybersécurité", "cybersecurite", "cybersecurity"]
+  "Python": [
+    "python"
+  ],
+  "SQL": [
+    "sql"
+  ],
+  "Java": [
+    "java"
+  ],
+  "C": [
+    "langage c",
+    "c,",
+    "c;"
+  ],
+  "HTML": [
+    "html"
+  ],
+  "CSS": [
+    "css"
+  ],
+  "PHP": [
+    "php"
+  ],
+  "Pandas": [
+    "pandas"
+  ],
+  "NumPy": [
+    "numpy"
+  ],
+  "Matplotlib": [
+    "matplotlib"
+  ],
+  "Seaborn": [
+    "seaborn"
+  ],
+  "Scikit-Learn": [
+    "scikit-learn",
+    "sklearn",
+    "scikit learn"
+  ],
+  "MySQL": [
+    "mysql"
+  ],
+  "PostgreSQL": [
+    "postgresql",
+    "postgres"
+  ],
+  "Machine Learning": [
+    "machine learning",
+    "ml",
+    "apprentissage automatique"
+  ],
+  "XGBoost": [
+    "xgboost"
+  ],
+  "Random Forest": [
+    "random forest",
+    "forêts aléatoires"
+  ],
+  "Apache Kafka": [
+    "kafka",
+    "apache kafka"
+  ],
+  "Apache Airflow": [
+    "airflow",
+    "apache airflow"
+  ],
+  "Apache Spark": [
+    "spark",
+    "pyspark",
+    "apache spark"
+  ],
+  "Docker": [
+    "docker",
+    "docker compose"
+  ],
+  "ETL": [
+    "etl"
+  ],
+  "Data Warehouse": [
+    "data warehouse",
+    "entrepôt de données"
+  ],
+  "RAG": [
+    "rag"
+  ],
+  "Embeddings": [
+    "embeddings",
+    "embedding"
+  ],
+  "ChromaDB": [
+    "chromadb",
+    "chroma"
+  ],
+  "Power BI": [
+    "power bi",
+    "powerbi"
+  ],
+  "Streamlit": [
+    "streamlit"
+  ],
+  "Git": [
+    "git",
+    "github"
+  ],
+  "Spring Boot": [
+    "spring boot",
+    "springboot"
+  ],
+  "Angular": [
+    "angular"
+  ],
+  "JavaScript": [
+    "javascript"
+  ],
+  "Kubernetes": [
+    "kubernetes",
+    "k8s"
+  ],
+  "AWS": [
+    "aws",
+    "amazon web services"
+  ],
+  "Terraform": [
+    "terraform"
+  ],
+  "Hugging Face": [
+    "hugging face",
+    "huggingface"
+  ],
+  "Linux": [
+    "linux"
+  ],
+  "Gemini API": [
+    "gemini api",
+    "gemini"
+  ],
+  "TensorFlow": [
+    "tensorflow"
+  ],
+  "PyTorch": [
+    "pytorch"
+  ],
+  "Keras": [
+    "keras"
+  ],
+  "Deep Learning": [
+    "deep learning",
+    "apprentissage profond"
+  ],
+  "NLP": [
+    "nlp",
+    "traitement du langage"
+  ],
+  "Computer Vision": [
+    "computer vision",
+    "vision par ordinateur"
+  ],
+  "Flask": [
+    "flask"
+  ],
+  "Django": [
+    "django"
+  ],
+  "FastAPI": [
+    "fastapi"
+  ],
+  "Node.js": [
+    "node.js",
+    "nodejs"
+  ],
+  "React": [
+    "react",
+    "reactjs"
+  ],
+  "Vue.js": [
+    "vue.js",
+    "vuejs"
+  ],
+  "TypeScript": [
+    "typescript"
+  ],
+  "C++": [
+    "c++"
+  ],
+  "C#": [
+    "c#"
+  ],
+  ".NET": [
+    ".net",
+    "dotnet"
+  ],
+  "Scala": [
+    "scala"
+  ],
+  "Kotlin": [
+    "kotlin"
+  ],
+  "Laravel": [
+    "laravel"
+  ],
+  "Symfony": [
+    "symfony"
+  ],
+  "MongoDB": [
+    "mongodb"
+  ],
+  "Oracle": [
+    "oracle"
+  ],
+  "SQL Server": [
+    "sql server",
+    "mssql"
+  ],
+  "Redis": [
+    "redis"
+  ],
+  "Elasticsearch": [
+    "elasticsearch"
+  ],
+  "Tableau": [
+    "tableau software",
+    "tableau desktop",
+    "tableau public"
+  ],
+  "Excel": [
+    "excel"
+  ],
+  "Azure": [
+    "azure"
+  ],
+  "GCP": [
+    "gcp",
+    "google cloud"
+  ],
+  "Jenkins": [
+    "jenkins"
+  ],
+  "CI/CD": [
+    "ci/cd",
+    "cicd"
+  ],
+  "Ansible": [
+    "ansible"
+  ],
+  "GitLab": [
+    "gitlab"
+  ],
+  "Hadoop": [
+    "hadoop"
+  ],
+  "Snowflake": [
+    "snowflake"
+  ],
+  "Databricks": [
+    "databricks"
+  ],
+  "dbt": [
+    "dbt"
+  ],
+  "Talend": [
+    "talend"
+  ],
+  "SAP": [
+    "sap"
+  ],
+  "Selenium": [
+    "selenium"
+  ],
+  "Jira": [
+    "jira"
+  ],
+  "Scrum": [
+    "scrum"
+  ],
+  "Agile": [
+    "agile"
+  ],
+  "Cybersécurité": [
+    "cybersécurité",
+    "cybersecurite",
+    "cybersecurity"
+  ],
+  "Next.js": [
+    "next.js",
+    "nextjs"
+  ],
+  "Tailwind CSS": [
+    "tailwind css",
+    "tailwindcss",
+    "tailwind"
+  ],
+  "Bootstrap": [
+    "bootstrap"
+  ],
+  "Redux": [
+    "redux"
+  ],
+  "Express": [
+    "express.js",
+    "expressjs"
+  ],
+  "REST API": [
+    "rest api",
+    "api rest",
+    "restful"
+  ],
+  "Postman": [
+    "postman"
+  ],
+  "Figma": [
+    "figma"
+  ],
+  "GitHub Actions": [
+    "github actions"
+  ],
+  "JWT": [
+    "jwt"
+  ],
+  "GraphQL": [
+    "graphql"
+  ],
+  "Webpack": [
+    "webpack"
+  ],
+  "Sass": [
+    "sass",
+    "scss"
+  ],
+  "Pentest": [
+    "pentest",
+    "test d'intrusion",
+    "tests d'intrusion",
+    "penetration testing"
+  ],
+  "OWASP": [
+    "owasp"
+  ],
+  "Kali Linux": [
+    "kali linux",
+    "kali"
+  ],
+  "Metasploit": [
+    "metasploit"
+  ],
+  "Burp Suite": [
+    "burp suite",
+    "burpsuite"
+  ],
+  "Nmap": [
+    "nmap"
+  ],
+  "Nessus": [
+    "nessus"
+  ],
+  "Wireshark": [
+    "wireshark"
+  ],
+  "SIEM": [
+    "siem"
+  ],
+  "Splunk": [
+    "splunk"
+  ],
+  "Wazuh": [
+    "wazuh"
+  ],
+  "Firewall": [
+    "firewall",
+    "pare-feu",
+    "pare feu"
+  ],
+  "IDS/IPS": [
+    "ids/ips",
+    "ids",
+    "ips"
+  ],
+  "VPN": [
+    "vpn"
+  ],
+  "pfSense": [
+    "pfsense"
+  ],
+  "iptables": [
+    "iptables"
+  ],
+  "Fail2ban": [
+    "fail2ban"
+  ],
+  "Lynis": [
+    "lynis"
+  ],
+  "Scapy": [
+    "scapy"
+  ],
+  "ISO 27001": [
+    "iso 27001",
+    "iso27001"
+  ],
+  "NIST": [
+    "nist"
+  ],
+  "RGPD": [
+    "rgpd",
+    "gdpr"
+  ],
+  "SOC": [
+    "soc"
+  ],
+  "CTF": [
+    "ctf"
+  ],
+  "TCP/IP": [
+    "tcp/ip"
+  ],
+  "DNS": [
+    "dns"
+  ],
+  "DHCP": [
+    "dhcp"
+  ],
+  "VLAN": [
+    "vlan"
+  ],
+  "Cisco": [
+    "cisco"
+  ],
+  "Active Directory": [
+    "active directory"
+  ],
+  "Windows Server": [
+    "windows server"
+  ],
+  "PowerShell": [
+    "powershell"
+  ],
+  "Bash": [
+    "bash"
+  ],
+  "VirtualBox": [
+    "virtualbox"
+  ],
+  "VMware": [
+    "vmware"
+  ]
 }

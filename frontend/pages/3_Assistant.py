@@ -1,6 +1,8 @@
 import streamlit as st
 from api_client import ask_agent
+from settings import sidebar_settings
 
+country, demo = sidebar_settings()
 st.title("🤖 Assistant carrière")
 
 cv_id = st.session_state.get("cv_id")
@@ -20,7 +22,7 @@ if prompt := st.chat_input("Ex. : Trouve-moi des stages adaptés à mon profil."
     with st.chat_message("assistant"):
         with st.spinner("Réflexion..."):
             try:
-                answer = ask_agent(prompt, cv_id)["answer"]
+                answer = ask_agent(prompt, cv_id, country, demo)["answer"]
             except Exception as e:
                 answer = f"Erreur : {e}"
         st.text(answer)

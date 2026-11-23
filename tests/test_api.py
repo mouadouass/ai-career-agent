@@ -33,3 +33,7 @@ def test_agent_rejects_unknown_cv_id():
 def test_agent_rejects_empty_message():
     r = client.post("/agent", json={"message": ""})
     assert r.status_code == 422
+
+def test_ranked_rejects_invalid_cv_id():
+    r = client.get("/jobs/ranked", params={"cv_id": "../x"})
+    assert r.status_code == 400    

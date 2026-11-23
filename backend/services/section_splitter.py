@@ -1,15 +1,33 @@
-from backend.services.cv_parser import extract_text, clean_text
+import re
+import unicodedata
 
+from backend.services.cv_parser import clean_text, extract_text
+
+# Titres normalisés (sans accents, en majuscules) -> section
 HEADINGS = {
-    "PROFIL": "profil",
-    "FORMATION": "formation",
-    "COMPÉTENCES": "competences",
+    "PROFIL": "profil", "PROFIL PROFESSIONNEL": "profil", "RESUME": "profil", "OBJECTIF": "profil",
+    "FORMATION": "formation", "FORMATIONS": "formation", "EDUCATION": "formation",
+    "PARCOURS ACADEMIQUE": "formation",
+    "COMPETENCES": "competences", "COMPETENCES TECHNIQUES": "competences", "SKILLS": "competences",
     "LANGUES": "langues",
-    "LOISIRS": "loisirs",
-    "EXPÉRIENCE PROFESSIONNELLE": "experience",
-    "PROJETS ACADÉMIQUES": "projets",
-    "ACTIVITÉS PARASCOLAIRES": "activites",
+    "LOISIRS": "loisirs", "CENTRES D'INTERET": "loisirs", "CENTRES D INTERET": "loisirs",
+    "INTERETS": "loisirs",
+    "EXPERIENCE": "experience", "EXPERIENCES": "experience",
+    "EXPERIENCE PROFESSIONNELLE": "experience", "EXPERIENCES PROFESSIONNELLES": "experience",
+    "STAGES": "experience",
+    "PROJETS": "projets", "PROJETS ACADEMIQUES": "projets", "PROJETS PERSONNELS": "projets",
+    "PROJECTS": "projets",
+    "ACTIVITES PARASCOLAIRES": "activites", "VIE ASSOCIATIVE": "activites",
+    "CERTIFICATIONS": "certifications", "CERTIFICATS": "certifications",
 }
+
+
+def _norm(line: str) -> str:
+    """Enlève les accents, met en majuscules, retire la ponctuation autour."""
+    s = unicodedata.normalize("NFKD", line)
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = s.replace("\u2019", "'").upper().strip(" :-\u2013\u2014_.\t")
+    return re.sub(r"\s+", " ", s)
 
 
 def split_sections(text: str) -> dict[str, str]:
@@ -17,7 +35,7 @@ def split_sections(text: str) -> dict[str, str]:
     sections = {"entete": []}
     current = "entete"
     for line in text.splitlines():
-        key = HEADINGS.get(line.strip().upper())
+        key = HEADINGS.get(_norm(line))
         if key:
             current = key
             sections.setdefault(current, [])
