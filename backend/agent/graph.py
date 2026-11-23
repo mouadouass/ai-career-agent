@@ -17,28 +17,21 @@ from backend.services.verdict import verdict
 
 NEEDS_CV = {"analyze_cv", "find_jobs", "skills_gap", "roadmap"}
 
-
 def _summary(state: AgentState, intent: str) -> str:
-    """Synthèse écrite par le code : aucune invention possible."""
+    """Synthèse écrite par le code, centrée sur la meilleure offre."""
     matches = state.get("matches") or []
     if intent in {"find_jobs", "skills_gap"} and matches:
         best = matches[0]
-        text = f"Meilleure offre : {best.title} chez {best.company} ({verdict(best)})."
-        missing: list[str] = []
-        for m in matches:
-            for s in m.missing_required:
-                if s not in missing:
-                    missing.append(s)
-        if missing:
-            text += " Compétences à travailler pour ces offres : " + ", ".join(missing[:5]) + "."
-        else:
-            text += " Ton profil couvre les compétences attendues pour ces offres."
+        text = f"Meilleure offre : {best.title} chez {best.company} - {verdict(best)}."
+        if best.evaluable and best.missing_required:
+            text += " Compétences à travailler pour cette offre : " + ", ".join(best.missing_required[:5]) + "."
+        elif best.evaluable:
+            text += " Ton profil couvre les compétences attendues pour cette offre."
         return text
     if intent == "roadmap" and state.get("roadmap"):
         top = state["roadmap"][0]
         return f"Priorité n°1 de ta roadmap : {top.skill} (priorité {top.priority})."
     return ""
-
 
 def _select_jobs(state: AgentState) -> tuple[list, str]:
     """Offres réelles (ou démo), filtrées selon le métier visé."""

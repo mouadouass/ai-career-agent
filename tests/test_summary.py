@@ -9,10 +9,11 @@ def _m(**kw):
     return MatchResult(**{**base, **kw})
 
 
-def test_summary_mentions_only_computed_skills():
-    state = {"matches": [_m(), _m(job_id=2, title="Stage DevOps", missing_required=["Kubernetes"])]}
+def test_summary_uses_only_best_offer_gaps():
+    state = {"matches": [_m(missing_required=["Nmap"]),
+                         _m(job_id=2, title="Stage DevOps", missing_required=["Kubernetes"])]}
     s = _summary(state, "find_jobs")
-    assert "Kubernetes" in s and "Stage Cyber" in s
+    assert "Nmap" in s and "Kubernetes" not in s
 
 
 def test_summary_no_invented_gap_when_profile_covers_all():
