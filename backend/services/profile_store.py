@@ -8,9 +8,11 @@ from backend.services.build_profile import build_profile
 
 Base.metadata.create_all(engine)
 
+EXTRACTOR_VERSION = "v2"  # à incrémenter à chaque changement de l'extraction
+
 
 def file_hash(path: str) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest() + "-" + EXTRACTOR_VERSION
 
 
 def get_or_build_profile(pdf_path: str) -> tuple[CandidateProfile, bool]:

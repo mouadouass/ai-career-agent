@@ -1,4 +1,10 @@
 [
+  {"role": "Cybersécurité", "keywords": ["cybersécurité", "cybersecurite", "sécurité", "securite", "security", "soc", "pentest", "cyber"],
+   "skills": ["Cybersécurité", "Linux", "Pentest", "Nmap", "Wireshark", "SIEM", "Firewall", "Python"]},
+  {"role": "Réseaux", "keywords": ["réseau", "réseaux", "reseau", "reseaux", "network", "télécom", "telecom"],
+   "skills": ["Cisco", "TCP/IP", "VLAN", "Linux", "Firewall"]},
+  {"role": "DevOps / Cloud", "keywords": ["devops", "cloud", "infrastructure", "système", "systeme", "virtualisation"],
+   "skills": ["Docker", "Kubernetes", "Git", "AWS", "Linux", "CI/CD"]},
   {"role": "Data Engineer", "keywords": ["data engineer", "ingénieur data", "data engineering", "big data"],
    "skills": ["Python", "SQL", "ETL", "Apache Airflow", "Apache Spark", "Apache Kafka", "Docker"]},
   {"role": "Data Analyst / BI", "keywords": ["data analyst", "analyste", "data analyse", "business intelligence", "power bi", "bi"],
@@ -7,12 +13,8 @@
    "skills": ["Python", "Machine Learning", "Scikit-Learn", "Pandas", "SQL"]},
   {"role": "Intelligence artificielle", "keywords": ["intelligence artificielle", "ia", "ai", "nlp", "llm", "générative"],
    "skills": ["Python", "Machine Learning", "Deep Learning", "NLP", "PyTorch"]},
-  {"role": "Développement web", "keywords": ["développement web", "développeur web", "web", "full stack", "fullstack", "front end", "back end"],
-   "skills": ["JavaScript", "HTML", "CSS", "SQL", "Git"]},
-  {"role": "Développement logiciel", "keywords": ["développeur", "développement", "software", "logiciel", "informatique", "concepteur"],
+    {"role": "Développement logiciel", "keywords": ["développeur", "développement", "software", "logiciel", "concepteur"],
    "skills": ["Java", "Python", "SQL", "Git"]},
-  {"role": "DevOps / Cloud", "keywords": ["devops", "cloud", "infrastructure", "système", "virtualisation"],
-   "skills": ["Docker", "Kubernetes", "Git", "AWS", "Linux", "CI/CD"]},
-  {"role": "Cybersécurité", "keywords": ["cybersécurité", "sécurité", "security"],
-   "skills": ["Linux", "Cybersécurité", "Python"]}
+  {"role": "Développement logiciel", "keywords": ["développeur", "développement", "software", "logiciel", "informatique", "concepteur"],
+   "skills": ["Java", "Python", "SQL", "Git"]}
 ]

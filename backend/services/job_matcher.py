@@ -114,9 +114,15 @@ def rank_jobs(
         for r, s in zip(results, semantic_scores(profile, jobs)):
             r.semantic_score = round(s, 4)
     # Évaluables d'abord, puis score, puis similarité sémantique
+    # Évaluables d'abord, puis score, puis nombre de compétences couvertes, puis similarité
     return sorted(
         results,
-        key=lambda r: (r.evaluable, r.score, r.semantic_score),
+        key=lambda r: (
+            r.evaluable,
+            r.score,
+            len(r.matched_required) + len(r.matched_nice),
+            r.semantic_score,
+        ),
         reverse=True,
     )
 

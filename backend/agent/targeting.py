@@ -13,6 +13,11 @@ ROLES = [
     (r"devops|cloud", "DevOps / Cloud", ["devops", "cloud"]),
     (r"back-?end", "Backend", ["backend", "back-end"]),
     (r"front-?end", "Frontend", ["frontend", "front-end"]),
+    (r"cyber|sécurité|securite|pentest|\bsoc\b", "Cybersécurité",
+     ["cyber", "cybersécurité", "sécurité", "securite", "security", "soc", "pentest"]),
+    (r"réseaux?|reseaux?|network", "Réseaux", ["réseau", "réseaux", "reseau", "reseaux", "network"]),
+    (r"\bweb\b|full[- ]?stack|développeur", "Développement web",
+     ["web", "full stack", "fullstack", "react", "angular", "développeur"]),
 ]
 
 

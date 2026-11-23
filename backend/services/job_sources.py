@@ -38,8 +38,9 @@ EXCLUDE_IN_TITLE = ("cdi", "cdd", "senior", "confirmé", "lead", "manager", "fre
 IT_PATTERN = re.compile(
     r"(?<!\w)(data|informatique|développ\w*|developer|software|devops|cloud|"
     r"machine learning|intelligence artificielle|ia|ai|bi|power bi|sql|python|java|"
-    r"web|full[- ]?stack|réseaux?|cyber\w*|système\w*|technolog\w*|analyst|analyste|"
-    r"big data|etl|infrastructure|applicatif)(?!\w)",
+    r"web|full[- ]?stack|front|back|mobile|react|angular|node|php|laravel|javascript|"
+    r"réseaux?|reseaux?|cyber\w*|sécurité|securite|security|soc|pentest|"
+    r"système\w*|technolog\w*|analyst|analyste|big data|etl|infrastructure|applicatif)(?!\w)",
     re.IGNORECASE,
 )
 
@@ -55,23 +56,47 @@ def _public_ip() -> str:
             _ip_cache = "127.0.0.1"
     return _ip_cache
 
+# domaine -> (compétences caractéristiques, requêtes de recherche)
+DOMAINS = {
+    "data_eng": ({"apache kafka", "apache spark", "apache airflow", "etl", "data warehouse"},
+                 ["stage data engineer"]),
+    "ml": ({"machine learning", "scikit-learn", "xgboost", "deep learning", "pytorch", "tensorflow"},
+           ["stage machine learning"]),
+    "ai": ({"rag", "embeddings", "chromadb", "nlp", "hugging face"},
+           ["stage intelligence artificielle"]),
+    "bi": ({"power bi", "pandas", "sql", "tableau", "excel"},
+           ["stage data analyst"]),
+    "cyber": ({"cybersécurité", "pentest", "owasp", "nmap", "siem", "wireshark", "kali linux",
+               "metasploit", "splunk", "burp suite", "firewall", "wazuh"},
+              ["stage cybersécurité", "stage sécurité informatique"]),
+    "reseaux": ({"cisco", "vlan", "tcp/ip", "pfsense", "dns", "dhcp"},
+                ["stage réseaux informatique"]),
+    "web": ({"react", "angular", "next.js", "node.js", "laravel", "spring boot", "javascript",
+             "typescript", "html", "css", "php", "tailwind css", "bootstrap"},
+            ["stage développeur web", "stage full stack"]),
+    "devops": ({"docker", "kubernetes", "ansible", "ci/cd", "terraform", "aws", "jenkins"},
+               ["stage devops cloud"]),
+}
+MIN_HITS = 2  # un seul mot (ex. SQL) ne suffit pas à définir un domaine
+
 
 def build_queries(profile: CandidateProfile, max_queries: int = 5) -> list[str]:
-    """Requêtes de recherche déduites du profil (sans LLM)."""
+    """Requêtes déduites du domaine dominant du profil (sans LLM)."""
     skills = {s.lower() for s in profile.technical_skills + profile.programming_languages}
-    queries = ["stage data", "stage informatique"]
-    if skills & {"machine learning", "scikit-learn", "xgboost"}:
-        queries.append("stage machine learning")
-    if skills & {"apache kafka", "apache spark", "apache airflow", "etl"}:
-        queries.append("stage data engineer")
-    if skills & {"rag", "embeddings", "chromadb"}:
-        queries.append("stage intelligence artificielle")
-    if skills & {"power bi", "pandas", "sql"}:
-        queries.append("stage data analyst")
-    if skills & {"java", "php", "spring boot", "angular"}:
-        queries.append("stage développeur")
+    scored = sorted(
+        ((len(skills & keys), name) for name, (keys, _) in DOMAINS.items()),
+        key=lambda x: -x[0],
+    )
+    queries: list[str] = []
+    rank = 0
+    for hits, name in scored:
+        if hits < MIN_HITS:
+            continue
+        queries += DOMAINS[name][1][: 2 if rank == 0 else 1]  # le domaine principal en a 2
+        rank += 1
+    if len(queries) < max_queries:
+        queries.append("stage informatique")
     return list(dict.fromkeys(queries))[:max_queries]
-
 
 def _is_internship(title: str) -> bool:
     t = title.lower()
