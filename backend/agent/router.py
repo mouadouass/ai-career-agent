@@ -1,63 +1,85 @@
+import re
 import time
-
-import ollama
-from pydantic import BaseModel
+from functools import lru_cache
 from typing import Literal
 
-MODEL = "qwen2.5:1.5b"
+from langchain_core.prompts import ChatPromptTemplate
+from pydantic import BaseModel
 
-Intent = Literal["analyze_cv", "find_jobs", "skills_gap", "roadmap", "other"]
+from backend.agent.llm import get_llm
+
+Intent = Literal["analyze_cv", "find_jobs", "skills_gap", "roadmap", "career_advice", "other"]
 
 
-class IntentResult(BaseModel):
+class IntentOut(BaseModel):
     intent: Intent
 
 
-PROMPT = """Classe la demande d'un étudiant dans UNE catégorie :
-- analyze_cv : il veut analyser ou résumer son CV / son profil
-- find_jobs : il veut trouver ou classer des offres de stage adaptées
-- skills_gap : il demande quelles compétences lui manquent
-- roadmap : il veut un plan ou parcours d'apprentissage
-- other : tout le reste
+SYSTEM = """Tu classes la demande d'un étudiant en UNE seule intention.
+Intentions possibles :
+- analyze_cv : analyser, résumer ou lire le CV ou le profil
+- find_jobs : trouver, chercher ou classer des offres de stage ou d'emploi
+- skills_gap : compétences manquantes, comparer le profil à un métier ou à une offre
+- roadmap : plan ou parcours d'apprentissage, que faut-il apprendre
+- career_advice : conseils généraux sur les métiers, les candidatures, les entretiens, la lettre de motivation
+- other : tout ce qui n'a aucun rapport avec la carrière (météo, blagues, cuisine...)
+Réponds uniquement avec l'intention."""
 
-Demande : {message}"""
+PROMPT = ChatPromptTemplate.from_messages([("system", SYSTEM), ("human", "{message}")])
 
 
 def keyword_fallback(message: str) -> Intent:
-    m = message.lower()
-    if any(w in m for w in ["roadmap", "plan", "parcours", "apprendre"]):
+    """Règles simples : filet de sécurité si le LLM échoue ou répond 'other' à tort."""
+    t = message.lower()
+    if any(w in t for w in ("roadmap", "feuille de route", "plan d'apprentissage",
+                            "parcours d'apprentissage", "apprendre")):
         return "roadmap"
-    if any(w in m for w in ["manque", "compétence", "competence", "gap"]):
+    if any(w in t for w in ("compétence", "competence", "manque", "skills", "gap")):
         return "skills_gap"
-    if any(w in m for w in ["stage", "offre", "emploi", "trouve"]):
+    if any(w in t for w in ("stage", "offre", "emploi", "job", "pfe", "postuler")):
         return "find_jobs"
-    if any(w in m for w in ["cv", "profil", "analyse"]):
+    if re.search(r"\bcv\b", t) or any(w in t for w in ("profil", "analyse")):
         return "analyze_cv"
+    if any(w in t for w in ("métier", "metier", "carrière", "carriere", "candidature",
+                            "entretien", "lettre de motivation", "conseil", "salaire",
+                            "comment devenir")):
+        return "career_advice"
     return "other"
 
 
+@lru_cache(maxsize=1)
+def _chain():
+    return PROMPT | get_llm(64).with_structured_output(IntentOut)
+
+
+def _llm_intent(message: str) -> Intent:
+    return _chain().invoke({"message": message}).intent
+
+
 def classify_intent(message: str) -> Intent:
+    """LLM d'abord ; les mots-clés corrigent un 'other' douteux ou remplacent le LLM en panne."""
+    message = message.strip()[:1000]
+    kw = keyword_fallback(message)
     try:
-        r = ollama.chat(
-            model=MODEL,
-            messages=[{"role": "user", "content": PROMPT.format(message=message)}],
-            format=IntentResult.model_json_schema(),
-            options={"temperature": 0, "num_ctx": 1024},
-        )
-        return IntentResult.model_validate_json(r.message.content).intent
+        intent = _llm_intent(message)
     except Exception:
-        return keyword_fallback(message)
+        return kw
+    if intent == "other" and kw != "other":
+        return kw
+    return intent
 
 
 if __name__ == "__main__":
-    tests = [
+    for q in [
         "Analyse mon CV.",
         "Trouve-moi des stages adaptés à mon profil.",
         "Quelles compétences me manquent pour devenir AI Engineer ?",
         "Construis-moi une roadmap pour trouver un stage en Data Engineering.",
         "Quelles sont les trois meilleures offres pour mon profil ?",
+        "Comment préparer ma lettre de motivation ?",
         "Quel temps fait-il demain ?",
-    ]
-    for t in tests:
+        "trouve moi un stge en data",
+        "bghit stage f data",
+    ]:
         start = time.time()
-        print(f"{classify_intent(t):<11} ({time.time() - start:.1f} s)  {t}")
+        print(f"{classify_intent(q):14s} ({time.time() - start:.1f} s)  {q}")

@@ -2,20 +2,42 @@ from pathlib import Path
 
 from langgraph.graph import END, START, StateGraph
 
+from backend.agent.narrator import advise
 from backend.agent.router import classify_intent
 from backend.agent.state import AgentState
 from backend.agent.targeting import detect_target, filter_jobs
 from backend.agent.tools import (
     analyze_cv,
-    analyze_skills,
     build_roadmap,
     get_jobs,
     match_profile,
 )
-from backend.services.skill_analyzer import aggregate_gaps
+from backend.services.skill_analyzer import SkillGap, aggregate_gaps
 from backend.services.verdict import verdict
 
 NEEDS_CV = {"analyze_cv", "find_jobs", "skills_gap", "roadmap"}
+
+
+def _summary(state: AgentState, intent: str) -> str:
+    """Synthèse écrite par le code : aucune invention possible."""
+    matches = state.get("matches") or []
+    if intent in {"find_jobs", "skills_gap"} and matches:
+        best = matches[0]
+        text = f"Meilleure offre : {best.title} chez {best.company} ({verdict(best)})."
+        missing: list[str] = []
+        for m in matches:
+            for s in m.missing_required:
+                if s not in missing:
+                    missing.append(s)
+        if missing:
+            text += " Compétences à travailler pour ces offres : " + ", ".join(missing[:5]) + "."
+        else:
+            text += " Ton profil couvre les compétences attendues pour ces offres."
+        return text
+    if intent == "roadmap" and state.get("roadmap"):
+        top = state["roadmap"][0]
+        return f"Priorité n°1 de ta roadmap : {top.skill} (priorité {top.priority})."
+    return ""
 
 
 def _select_jobs(state: AgentState) -> tuple[list, str]:
@@ -45,6 +67,16 @@ def route(state: AgentState) -> dict:
     return {"intent": str(classify_intent(state["message"]))}
 
 
+def advice(state: AgentState) -> dict:
+    profile = None
+    if state.get("pdf_path"):
+        try:
+            profile = analyze_cv(state["pdf_path"])  # profil en cache : rapide
+        except Exception:
+            profile = None
+    return {"answer": advise(state["message"], profile)}
+
+
 def load_profile(state: AgentState) -> dict:
     try:
         return {"profile": analyze_cv(state["pdf_path"])}
@@ -65,12 +97,16 @@ def skills_gap(state: AgentState) -> dict:
     if not jobs:
         return {"answer": note}
     matches = match_profile(profile, jobs, top_n=3)
-    by_id = {j.id: j for j in jobs}
-    top_jobs = [by_id[m.job_id] for m in matches if m.job_id in by_id]
+    gaps = [
+        SkillGap(job_id=m.job_id, title=m.title,
+                 mastered=m.matched_required + m.matched_nice,
+                 missing_high=m.missing_required, missing_medium=m.missing_nice)
+        for m in matches if m.evaluable
+    ]
     return {
         "jobs": jobs,
         "matches": matches,
-        "gaps": [analyze_skills(profile, j) for j in top_jobs],
+        "gaps": gaps,
         "global_gaps": aggregate_gaps(profile, jobs)[:5],
         "note": note,
     }
@@ -91,8 +127,9 @@ def respond(state: AgentState) -> dict:
 
     if intent == "other":
         return {"answer": "Je suis un assistant de carrière : je peux analyser ton CV, "
-                          "chercher des stages, identifier tes compétences manquantes "
-                          "et construire une roadmap. Je ne peux pas répondre à cette demande."}
+                          "chercher des stages, identifier tes compétences manquantes, "
+                          "construire une roadmap et te conseiller sur ta candidature. "
+                          "Je ne peux pas répondre à cette demande."}
 
     if intent in NEEDS_CV and not state.get("pdf_path"):
         return {"answer": "Dépose d'abord ton CV (PDF) pour que je puisse t'aider."}
@@ -104,6 +141,8 @@ def respond(state: AgentState) -> dict:
     if intent == "analyze_cv" and profile:
         skills = profile.programming_languages + profile.technical_skills
         parts.append("Compétences détectées : " + (", ".join(skills) or "aucune"))
+        if profile.projects:
+            parts.append("Projets : " + " ; ".join(profile.projects))
 
     if state.get("matches") and intent in {"find_jobs", "skills_gap"}:
         parts.append("Meilleures offres :")
@@ -117,7 +156,7 @@ def respond(state: AgentState) -> dict:
                 parts.append(f"     Manque : {', '.join(m.missing_required) or '-'}")
 
     if state.get("gaps"):
-        parts.append("Compétences détectées comme manquantes par offre :")
+        parts.append("Compétences manquantes par offre (estimées d'après le titre quand l'annonce est courte) :")
         for g in state["gaps"]:
             parts.append(f"  - {g.title}")
             parts.append(f"      obligatoires : {', '.join(g.missing_high) or 'aucune'}")
@@ -134,13 +173,20 @@ def respond(state: AgentState) -> dict:
             res = f" -> {item.resource_name}" if item.resource_name else ""
             parts.append(f"  {i}. {item.skill} ({item.priority}){res}")
 
-    return {"answer": "\n".join(parts) or "Aucun résultat."}
+    facts = "\n".join(parts)
+    summary = _summary(state, intent)
+    if summary:
+        return {"answer": f"{summary}\n\n---\nDétails :\n{facts}"}
+    return {"answer": facts or "Aucun résultat."}
 
 
 # ---------- Arêtes ----------
 
 def after_route(state: AgentState) -> str:
-    if state["intent"] not in NEEDS_CV or not state.get("pdf_path"):
+    intent = state["intent"]
+    if intent == "career_advice":
+        return "advice"
+    if intent not in NEEDS_CV or not state.get("pdf_path"):
         return "respond"
     return "load_profile"
 
@@ -158,6 +204,7 @@ def after_profile(state: AgentState) -> str:
 def build_graph():
     g = StateGraph(AgentState)
     g.add_node("route", route)
+    g.add_node("advice", advice)
     g.add_node("load_profile", load_profile)
     g.add_node("find_jobs", find_jobs)
     g.add_node("skills_gap", skills_gap)
@@ -165,11 +212,11 @@ def build_graph():
     g.add_node("respond", respond)
 
     g.add_edge(START, "route")
-    g.add_conditional_edges("route", after_route, ["load_profile", "respond"])
+    g.add_conditional_edges("route", after_route, ["load_profile", "respond", "advice"])
     g.add_conditional_edges(
         "load_profile", after_profile, ["find_jobs", "skills_gap", "roadmap", "respond"]
     )
-    for n in ("find_jobs", "skills_gap", "roadmap"):
+    for n in ("find_jobs", "skills_gap", "roadmap", "advice"):
         g.add_edge(n, "respond")
     g.add_edge("respond", END)
     return g.compile()
@@ -188,8 +235,11 @@ if __name__ == "__main__":
     print("CV utilisé :", pdf or "aucun")
     for q in [
         "Trouve-moi des stages adaptés à mon profil.",
-        "Quelles compétences me manquent pour devenir Data Engineer ?",
+        "Quelles compétences me manquent pour devenir ingénieur cybersécurité ?",
+        "Comment préparer ma lettre de motivation pour un stage PFE ?",
         "Quel temps fait-il demain ?",
     ]:
         print(f"\n>>> {q}")
         print(run_agent(q, pdf)["answer"])
+    print("\n>>> (sans CV) Trouve-moi des stages.")
+    print(run_agent("Trouve-moi des stages.")["answer"])
