@@ -1,13 +1,11 @@
 ﻿.venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.vscode/
 .env
 data/cvs/
-*.db
-.pytest_cache/
-data/uploads/data/cache/
-
 data/uploads/
 data/cache/
-data/cvs/
-.env
+*.db
+*.sqlite
