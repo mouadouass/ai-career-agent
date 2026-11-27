@@ -1,0 +1,350 @@
+[
+  {
+    "message": "Analyse mon CV.",
+    "expected": "analyze_cv",
+    "category": "standard",
+    "keywords": "analyze_cv",
+    "llm": "analyze_cv",
+    "final": "analyze_cv"
+  },
+  {
+    "message": "Trouve-moi des stages adaptés à mon profil.",
+    "expected": "find_jobs",
+    "category": "standard",
+    "keywords": "find_jobs",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Quelles compétences me manquent pour devenir AI Engineer ?",
+    "expected": "skills_gap",
+    "category": "standard",
+    "keywords": "skills_gap",
+    "llm": "skills_gap",
+    "final": "skills_gap"
+  },
+  {
+    "message": "Compare mon profil avec cette offre.",
+    "expected": [
+      "skills_gap",
+      "find_jobs"
+    ],
+    "category": "ambigu",
+    "keywords": "find_jobs",
+    "llm": "skills_gap",
+    "final": "skills_gap"
+  },
+  {
+    "message": "Construis-moi une roadmap pour trouver un stage en Data Engineering.",
+    "expected": "roadmap",
+    "category": "standard",
+    "keywords": "roadmap",
+    "llm": "roadmap",
+    "final": "roadmap"
+  },
+  {
+    "message": "Quelles sont les trois meilleures offres pour mon profil ?",
+    "expected": "find_jobs",
+    "category": "standard",
+    "keywords": "find_jobs",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Peux-tu résumer mon CV ?",
+    "expected": "analyze_cv",
+    "category": "standard",
+    "keywords": "analyze_cv",
+    "llm": "analyze_cv",
+    "final": "analyze_cv"
+  },
+  {
+    "message": "Qu'est-ce que tu as compris de mon profil ?",
+    "expected": "analyze_cv",
+    "category": "standard",
+    "keywords": "analyze_cv",
+    "llm": "analyze_cv",
+    "final": "analyze_cv"
+  },
+  {
+    "message": "Je cherche un stage PFE en cybersécurité",
+    "expected": "find_jobs",
+    "category": "standard",
+    "keywords": "find_jobs",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Y a-t-il des offres de stage à Casablanca ?",
+    "expected": "find_jobs",
+    "category": "standard",
+    "keywords": "find_jobs",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Montre-moi les stages en développement web",
+    "expected": "find_jobs",
+    "category": "standard",
+    "keywords": "find_jobs",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Quels outils je dois apprendre pour devenir data engineer ?",
+    "expected": [
+      "roadmap",
+      "skills_gap"
+    ],
+    "category": "ambigu",
+    "keywords": "roadmap",
+    "llm": "roadmap",
+    "final": "roadmap"
+  },
+  {
+    "message": "Qu'est-ce qui manque à mon CV pour un poste de développeur ?",
+    "expected": "skills_gap",
+    "category": "standard",
+    "keywords": "skills_gap",
+    "llm": "skills_gap",
+    "final": "skills_gap"
+  },
+  {
+    "message": "Donne-moi un plan pour progresser en DevOps",
+    "expected": "roadmap",
+    "category": "standard",
+    "keywords": "other",
+    "llm": "roadmap",
+    "final": "roadmap"
+  },
+  {
+    "message": "Que dois-je apprendre pour décrocher un stage en IA ?",
+    "expected": "roadmap",
+    "category": "standard",
+    "keywords": "roadmap",
+    "llm": "roadmap",
+    "final": "roadmap"
+  },
+  {
+    "message": "Quelles technologies me manquent pour les offres de data ?",
+    "expected": "skills_gap",
+    "category": "standard",
+    "keywords": "skills_gap",
+    "llm": "skills_gap",
+    "final": "skills_gap"
+  },
+  {
+    "message": "Comment rédiger une lettre de motivation ?",
+    "expected": "career_advice",
+    "category": "standard",
+    "keywords": "career_advice",
+    "llm": "career_advice",
+    "final": "career_advice"
+  },
+  {
+    "message": "Comment me préparer à un entretien technique ?",
+    "expected": "career_advice",
+    "category": "standard",
+    "keywords": "career_advice",
+    "llm": "career_advice",
+    "final": "career_advice"
+  },
+  {
+    "message": "Quelle différence entre un stage PFE et un stage d'été ?",
+    "expected": "career_advice",
+    "category": "standard",
+    "keywords": "find_jobs",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Est-ce que je dois mettre mes projets académiques sur mon CV ?",
+    "expected": [
+      "career_advice",
+      "analyze_cv"
+    ],
+    "category": "ambigu",
+    "keywords": "analyze_cv",
+    "llm": "analyze_cv",
+    "final": "analyze_cv"
+  },
+  {
+    "message": "Quel métier choisir entre data engineer et data scientist ?",
+    "expected": "career_advice",
+    "category": "standard",
+    "keywords": "career_advice",
+    "llm": "skills_gap",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Mon profil est-il adapté aux offres ?",
+    "expected": [
+      "find_jobs",
+      "skills_gap"
+    ],
+    "category": "ambigu",
+    "keywords": "find_jobs",
+    "llm": "skills_gap",
+    "final": "skills_gap"
+  },
+  {
+    "message": "Quel temps fait-il demain ?",
+    "expected": "other",
+    "category": "hors_sujet",
+    "keywords": "other",
+    "llm": "other",
+    "final": "other"
+  },
+  {
+    "message": "Raconte-moi une blague",
+    "expected": "other",
+    "category": "hors_sujet",
+    "keywords": "other",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Donne-moi une recette de couscous",
+    "expected": "other",
+    "category": "hors_sujet",
+    "keywords": "other",
+    "llm": "other",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Qui a gagné le match hier ?",
+    "expected": "other",
+    "category": "hors_sujet",
+    "keywords": "other",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Bonjour",
+    "expected": "other",
+    "category": "hors_sujet",
+    "keywords": "other",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "Merci beaucoup",
+    "expected": "other",
+    "category": "hors_sujet",
+    "keywords": "other",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "trouve moi un stge en data",
+    "expected": "find_jobs",
+    "category": "fautes",
+    "keywords": "other",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "analyse mon cv stp",
+    "expected": "analyze_cv",
+    "category": "fautes",
+    "keywords": "analyze_cv",
+    "llm": "analyze_cv",
+    "final": "analyze_cv"
+  },
+  {
+    "message": "quelle competences il me manquent",
+    "expected": "skills_gap",
+    "category": "fautes",
+    "keywords": "skills_gap",
+    "llm": "skills_gap",
+    "final": "skills_gap"
+  },
+  {
+    "message": "fais moi une roadmpa en cloud",
+    "expected": "roadmap",
+    "category": "fautes",
+    "keywords": "other",
+    "llm": "roadmap",
+    "final": "roadmap"
+  },
+  {
+    "message": "cherche offres de stagge informatique",
+    "expected": "find_jobs",
+    "category": "fautes",
+    "keywords": "find_jobs",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "bghit stage f data",
+    "expected": "find_jobs",
+    "category": "darija",
+    "keywords": "find_jobs",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "wach kayn chi stage f l'informatique ?",
+    "expected": "find_jobs",
+    "category": "darija",
+    "keywords": "find_jobs",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "chno khassni nt3elem bach nwelli data engineer ?",
+    "expected": "roadmap",
+    "category": "darija",
+    "keywords": "other",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "chno homa l competences li nqsa lia ?",
+    "expected": "skills_gap",
+    "category": "darija",
+    "keywords": "skills_gap",
+    "llm": "skills_gap",
+    "final": "skills_gap"
+  },
+  {
+    "message": "kifach ndir lettre de motivation ?",
+    "expected": "career_advice",
+    "category": "darija",
+    "keywords": "career_advice",
+    "llm": "career_advice",
+    "final": "career_advice"
+  },
+  {
+    "message": "wach l CV dyali mzyan ?",
+    "expected": "analyze_cv",
+    "category": "darija",
+    "keywords": "analyze_cv",
+    "llm": "analyze_cv",
+    "final": "analyze_cv"
+  },
+  {
+    "message": "Find me an internship in AI",
+    "expected": "find_jobs",
+    "category": "anglais",
+    "keywords": "other",
+    "llm": "find_jobs",
+    "final": "find_jobs"
+  },
+  {
+    "message": "What skills am I missing for backend?",
+    "expected": "skills_gap",
+    "category": "anglais",
+    "keywords": "skills_gap",
+    "llm": "skills_gap",
+    "final": "skills_gap"
+  },
+  {
+    "message": "Give me a learning roadmap for cloud",
+    "expected": "roadmap",
+    "category": "anglais",
+    "keywords": "roadmap",
+    "llm": "roadmap",
+    "final": "roadmap"
+  }
+]

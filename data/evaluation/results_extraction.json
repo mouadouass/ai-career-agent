@@ -1,0 +1,16 @@
+{
+  "data/cvs/cv_dev_web_test.pdf": {
+    "skills_f1": 0.9850746268656716,
+    "skills_p": 1.0,
+    "skills_r": 0.9705882352941176,
+    "projects_f1": 1.0,
+    "name_ok": true
+  },
+  "data/cvs/cv_cybersecurite_test.pdf": {
+    "skills_f1": 0.989010989010989,
+    "skills_p": 1.0,
+    "skills_r": 0.9782608695652174,
+    "projects_f1": 1.0,
+    "name_ok": true
+  }
+}

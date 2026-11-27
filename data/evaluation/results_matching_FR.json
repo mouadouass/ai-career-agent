@@ -1,0 +1,23 @@
+{
+  "data/cvs/cv_test.pdf": {
+    "p_at_5": 1.0,
+    "random": 0.8356164383561644,
+    "ceiling": 1.0,
+    "pool": 73,
+    "relevant_in_pool": 61
+  },
+  "data/cvs/cv_dev_web_test.pdf": {
+    "p_at_5": 1.0,
+    "random": 0.52,
+    "ceiling": 1.0,
+    "pool": 50,
+    "relevant_in_pool": 26
+  },
+  "data/cvs/cv_cybersecurite_test.pdf": {
+    "p_at_5": 1.0,
+    "random": 0.26785714285714285,
+    "ceiling": 1.0,
+    "pool": 56,
+    "relevant_in_pool": 15
+  }
+}
