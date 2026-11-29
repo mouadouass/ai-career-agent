@@ -1,10 +1,12 @@
-# AI Career Agent for Moroccan Students
+﻿# AI Career Agent for Moroccan Students
 
 Assistant de carrière pour étudiants en informatique : il analyse un CV (PDF), cherche de vraies offres de stage (Maroc et France), les classe selon le profil, indique les compétences manquantes, propose une roadmap et répond aux questions de candidature.
 
 Le projet s'exécute **entièrement en local et gratuitement** : LLM sur CPU via Ollama, aucune API payante, 8 Go de RAM suffisent.
 
-> Captures d'écran : ajouter ici `docs/cv.png`, `docs/offres.png`, `docs/assistant.png`.
+![Analyse du CV](docs/cv.png)
+![Offres classées](docs/offres.png)
+![Assistant](docs/assistant.png)
 
 ## Principe de conception
 
